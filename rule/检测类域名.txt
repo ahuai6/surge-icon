@@ -39,5 +39,4 @@ DOMAIN-SUFFIX,checkip.amazonaws.com
 DOMAIN-SUFFIX,db-ip.com
 DOMAIN-SUFFIX,ipregistry.co
 DOMAIN-SUFFIX,api.ipapi.is
-DOMAIN-SUFFIX,ip.ahuai.cc.cd
 DOMAIN-SUFFIX,bash.ws
