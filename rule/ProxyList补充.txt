@@ -1,3 +1,4 @@
 DOMAIN-SUFFIX,xverse.cn
 DOMAIN-SUFFIX,surge.bojin.co
 DOMAIN-SUFFIX,kelee.one
+DOMAIN-SUFFIX,ip.ahuai.cc.cd
