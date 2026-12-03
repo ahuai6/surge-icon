@@ -40,3 +40,5 @@ DOMAIN-SUFFIX,db-ip.com
 DOMAIN-SUFFIX,ipregistry.co
 DOMAIN-SUFFIX,api.ipapi.is
 DOMAIN-SUFFIX,bash.ws
+DOMAIN-SUFFIX,ip-probe.ahuai.cc.cd
+DOMAIN-SUFFIX,ip-api.ahuai.cc.cd
