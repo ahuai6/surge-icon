@@ -1,0 +1,9 @@
+#!name=IPDianCOM 出口体检
+#!desc=检测 Surge 当前规则下的公网出口，显示定位、ASN、网络类型和 IPDianCOM 纯净度。
+#!category=网络工具
+
+[Panel]
+IPDianCOM = title="IPDianCOM 出口体检",content="点按刷新检测当前出口",script-name=ipdiancom-exit-check,update-interval=300
+
+[Script]
+ipdiancom-exit-check = type=generic,script-path=https://raw.githubusercontent.com/ahuai6/surge-icon/main/module/IPDianCOM/panel.js,timeout=24,script-update-interval=3600
