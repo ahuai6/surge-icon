@@ -2,3 +2,4 @@ DOMAIN,ecs-api.xns.one
 DOMAIN-SUFFIX,nstool.netease.com
 DOMAIN-SUFFIX,nstool.laiqukankan.com
 DOMAIN-SUFFIX,wenjian.de
+DOMAIN,doh.dler.io
