@@ -1,0 +1,4 @@
+.qobuz.com
+.static-qobuz.com
+qobuz-static.akamaized.net
+streaming-qobuz-sec.akamaized.net
