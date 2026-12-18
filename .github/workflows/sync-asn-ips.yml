@@ -1,0 +1,119 @@
+name: Sync ASN to IP Rulesets
+
+on:
+  schedule:
+    # Weekly on Monday at 02:00 UTC
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch announced prefixes from RIPEstat and update IP rulesets
+        run: |
+          python3 - <<'PY'
+          import ipaddress
+          import json
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          TARGETS = [
+              {
+                  "file": "rule/RobloxIP.txt",
+                  "title": "Roblox IP ruleset (auto-synced from AS22697, AS11281)",
+                  "asns": [22697, 11281],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramSGIP.txt",
+                  "title": "Telegram SG IP ruleset (auto-synced from AS62014, AS44907)",
+                  "asns": [62014, 44907],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramUSIP.txt",
+                  "title": "Telegram US IP ruleset (auto-synced from AS59930)",
+                  "asns": [59930],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramEUIP.txt",
+                  "title": "Telegram EU IP ruleset (auto-synced from AS62041, AS211157)",
+                  "asns": [62041, 211157],
+                  "extra_v4": ["5.28.192.0/18", "109.239.140.0/24"],
+                  "extra_v6": [],
+              },
+          ]
+
+          def fetch_prefixes(asn: int) -> list[str]:
+              url = f"https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS{asn}"
+              last_err = None
+              for attempt in range(1, 4):
+                  try:
+                      req = urllib.request.Request(
+                          url, headers={"User-Agent": "surge-icon-asn-sync/1.0"}
+                      )
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          data = json.loads(resp.read().decode("utf-8"))
+                      prefixes = [p["prefix"] for p in data.get("data", {}).get("prefixes", [])]
+                      if not prefixes:
+                          raise RuntimeError(f"Empty prefix list for AS{asn}")
+                      return prefixes
+                  except Exception as exc:
+                      last_err = exc
+                      time.sleep(attempt * 3)
+              raise RuntimeError(f"Failed to fetch AS{asn}: {last_err}")
+
+          for target in TARGETS:
+              v4_nets = [ipaddress.IPv4Network(x) for x in target["extra_v4"]]
+              v6_nets = [ipaddress.IPv6Network(x) for x in target["extra_v6"]]
+
+              for asn in target["asns"]:
+                  for prefix in fetch_prefixes(asn):
+                      net = ipaddress.ip_network(prefix, strict=False)
+                      if isinstance(net, ipaddress.IPv4Network):
+                          v4_nets.append(net)
+                      else:
+                          v6_nets.append(net)
+
+              collapsed_v4 = list(ipaddress.collapse_addresses(v4_nets))
+              collapsed_v6 = list(ipaddress.collapse_addresses(v6_nets))
+
+              if not collapsed_v4:
+                  raise RuntimeError(f"Refusing to write empty IPv4 list for {target['file']}")
+
+              lines = [
+                  f"# {target['title']}",
+                  "# Auto-synced weekly via RIPEstat BGP announced-prefixes; do not edit by hand",
+              ]
+              lines.extend(f"IP-CIDR,{net},no-resolve" for net in collapsed_v4)
+              lines.extend(f"IP-CIDR6,{net},no-resolve" for net in collapsed_v6)
+
+              out = Path(target["file"])
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+              print(f"wrote {target['file']}: {len(collapsed_v4)} IPv4 + {len(collapsed_v6)} IPv6")
+          PY
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rule/RobloxIP.txt rule/TelegramSGIP.txt rule/TelegramUSIP.txt rule/TelegramEUIP.txt
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: sync ASN to IP rulesets"
+          git push

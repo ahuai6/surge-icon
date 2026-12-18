@@ -1,0 +1,2 @@
+# Extra AI platform domains not covered by MetaCubeX category-ai-!cn
+DOMAIN-SUFFIX,experientiallabs.ai

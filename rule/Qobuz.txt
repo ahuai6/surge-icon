@@ -1,0 +1,5 @@
+# Qobuz domains and streaming CDN
+DOMAIN-SUFFIX,qobuz.com
+DOMAIN-SUFFIX,static-qobuz.com
+DOMAIN,streaming-qobuz-sec.akamaized.net
+DOMAIN,qobuz-static.akamaized.net

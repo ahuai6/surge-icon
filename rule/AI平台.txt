@@ -1,2 +1,0 @@
-DOMAIN-SUFFIX,openrouter.ai
-DOMAIN-SUFFIX,experientiallabs.ai
