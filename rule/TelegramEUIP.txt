@@ -1,5 +1,5 @@
 # Telegram EU IP ruleset (auto-synced from AS62041, AS211157)
-# Auto-synced weekly via RIPEstat BGP announced-prefixes; do not edit by hand
+# Auto-synced daily via RIPEstat BGP announced-prefixes; do not edit by hand
 IP-CIDR,5.28.192.0/18,no-resolve
 IP-CIDR,91.105.192.0/23,no-resolve
 IP-CIDR,91.108.4.0/22,no-resolve

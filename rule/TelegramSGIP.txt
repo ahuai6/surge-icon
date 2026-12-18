@@ -1,5 +1,5 @@
 # Telegram SG IP ruleset (auto-synced from AS62014, AS44907)
-# Auto-synced weekly via RIPEstat BGP announced-prefixes; do not edit by hand
+# Auto-synced daily via RIPEstat BGP announced-prefixes; do not edit by hand
 IP-CIDR,91.108.16.0/21,no-resolve
 IP-CIDR,91.108.56.0/23,no-resolve
 IP-CIDR,149.154.168.0/22,no-resolve

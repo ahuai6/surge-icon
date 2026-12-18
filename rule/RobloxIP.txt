@@ -1,5 +1,5 @@
 # Roblox IP ruleset (auto-synced from AS22697, AS11281)
-# Auto-synced weekly via RIPEstat BGP announced-prefixes; do not edit by hand
+# Auto-synced daily via RIPEstat BGP announced-prefixes; do not edit by hand
 IP-CIDR,23.173.192.0/24,no-resolve
 IP-CIDR,103.140.28.0/23,no-resolve
 IP-CIDR,128.116.0.0/17,no-resolve
