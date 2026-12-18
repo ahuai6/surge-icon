@@ -1,4 +1,4 @@
-name: Sync Rules & Build MRS / Surge DOMAIN-SET
+name: Sync Rules, Modules & Build MRS / Surge DOMAIN-SET
 
 on:
   schedule:
@@ -106,6 +106,231 @@ jobs:
 
               Path(target["file"]).write_text("\n".join(lines) + "\n", encoding="utf-8")
               print(f"synced {target['file']}: {len(collapsed_v4)} IPv4 + {len(collapsed_v6)} IPv6")
+          PY
+
+      - name: Sync & split upstream sgmodules into static rules + slim modules (scheduled / manual)
+        if: github.event_name != 'push'
+        run: |
+          python3 - <<'PY'
+          import ipaddress
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          HTTPDNS_URL = "https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/Beta/HTTPDNS%E6%8B%A6%E6%88%AA%E5%99%A8.beta.sgmodule"
+          ADPLAT_URL = "https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/Beta/%E5%B9%BF%E5%91%8A%E5%B9%B3%E5%8F%B0%E6%8B%A6%E6%88%AA%E5%99%A8.beta.sgmodule"
+
+          def fetch_text(url: str) -> str:
+              last_err = None
+              for attempt in range(1, 4):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "surge-icon-mod-sync/1.0"})
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          return resp.read().decode("utf-8")
+                  except Exception as exc:
+                      last_err = exc
+                      time.sleep(attempt * 3)
+              raise RuntimeError(f"Failed to fetch {url}: {last_err}")
+
+          def parse_sgmodule(text: str) -> dict[str, list[str]]:
+              sections: dict[str, list[str]] = {}
+              cur = None
+              for raw in text.splitlines():
+                  s = raw.strip()
+                  if not s or s.startswith("#") or s.startswith(";"):
+                      continue
+                  if s.startswith("[") and s.endswith("]"):
+                      cur = s[1:-1].strip()
+                      sections.setdefault(cur, [])
+                  elif cur is not None:
+                      sections[cur].append(s)
+              return sections
+
+          def split_top_csv(line: str) -> list[str]:
+              parts, buf, depth, in_q = [], [], 0, False
+              for ch in line:
+                  if ch == '"':
+                      in_q = not in_q
+                      buf.append(ch)
+                  elif not in_q and ch == "(":
+                      depth += 1
+                      buf.append(ch)
+                  elif not in_q and ch == ")":
+                      depth -= 1
+                      buf.append(ch)
+                  elif not in_q and depth == 0 and ch == ",":
+                      parts.append("".join(buf).strip())
+                      buf = []
+                  else:
+                      buf.append(ch)
+              if buf:
+                  parts.append("".join(buf).strip())
+              return parts
+
+          def prune_domains(exact: set[str], suffix: set[str]) -> tuple[list[str], list[str]]:
+              def covered_by_suffix(dom: str, sufs: set[str], strict: bool) -> bool:
+                  parts = dom.split(".")
+                  start = 1 if strict else 0
+                  for i in range(start, len(parts)):
+                      if ".".join(parts[i:]) in sufs:
+                          return True
+                  return False
+
+              clean_s = {s for s in suffix if not covered_by_suffix(s, suffix, strict=True)}
+              clean_e = {e for e in exact if not covered_by_suffix(e, clean_s, strict=False)}
+              return sorted(clean_e), sorted(clean_s)
+
+          def process_module(
+              url: str,
+              domain_rule_file: str,
+              ip_rule_file: str,
+              lite_mod_file: str,
+              mod_name: str,
+              mod_desc: str,
+              drop_direct_and: bool = False,
+              extra_mitm_hosts: list[str] | None = None,
+          ) -> list[str]:
+              sections = parse_sgmodule(fetch_text(url))
+              exact_doms: set[str] = set()
+              suffix_doms: set[str] = set()
+              v4_nets: list[ipaddress.IPv4Network] = []
+              v6_nets: list[ipaddress.IPv6Network] = []
+              dynamic_rules: list[str] = []
+              keywords: list[str] = []
+              seen_dyn: set[str] = set()
+
+              for line in sections.get("Rule", []):
+                  parts = split_top_csv(line)
+                  if len(parts) < 3:
+                      continue
+                  rtype = parts[0].upper()
+                  payload = parts[1]
+                  action = parts[2].upper()
+
+                  if rtype == "DOMAIN" and action.startswith("REJECT"):
+                      exact_doms.add(payload.lower())
+                  elif rtype == "DOMAIN-SUFFIX" and action.startswith("REJECT"):
+                      suffix_doms.add(payload.lower())
+                  elif rtype in ("IP-CIDR", "IP-CIDR6") and action.startswith("REJECT"):
+                      net = ipaddress.ip_network(payload, strict=False)
+                      if isinstance(net, ipaddress.IPv4Network):
+                          v4_nets.append(net)
+                      else:
+                          v6_nets.append(net)
+                  elif rtype == "DOMAIN-KEYWORD" and action.startswith("REJECT"):
+                      kw = payload.lower()
+                      keywords.append(kw)
+                      clean = f"DOMAIN-KEYWORD,{payload},REJECT,extended-matching"
+                      if clean not in seen_dyn:
+                          seen_dyn.add(clean)
+                          dynamic_rules.append(clean)
+                  elif rtype == "AND":
+                      if drop_direct_and and action == "DIRECT":
+                          continue
+                      clean = f"AND,{payload},{parts[2]}"
+                      if clean not in seen_dyn:
+                          seen_dyn.add(clean)
+                          dynamic_rules.append(clean)
+                  elif rtype == "URL-REGEX":
+                      clean = f"URL-REGEX,{payload},{parts[2]}"
+                      if clean not in seen_dyn:
+                          seen_dyn.add(clean)
+                          dynamic_rules.append(clean)
+                  elif rtype == "USER-AGENT":
+                      clean = f"USER-AGENT,{payload},{parts[2]}"
+                      if clean not in seen_dyn:
+                          seen_dyn.add(clean)
+                          dynamic_rules.append(clean)
+                  else:
+                      if line not in seen_dyn:
+                          seen_dyn.add(line)
+                          dynamic_rules.append(line)
+
+              clean_e, clean_s = prune_domains(exact_doms, suffix_doms)
+              if not clean_e and not clean_s:
+                  raise RuntimeError(f"Refusing to write empty static domains for {mod_name}")
+
+              dom_lines = [f"# {mod_name} static domains (auto-synced & deduplicated)"]
+              dom_lines.extend(f"DOMAIN,{d}" for d in clean_e)
+              dom_lines.extend(f"DOMAIN-SUFFIX,{d}" for d in clean_s)
+              Path(domain_rule_file).write_text("\n".join(dom_lines) + "\n", encoding="utf-8")
+
+              col_v4 = list(ipaddress.collapse_addresses(v4_nets))
+              col_v6 = list(ipaddress.collapse_addresses(v6_nets))
+              if not col_v4 and not col_v6:
+                  raise RuntimeError(f"Refusing to write empty static IPs for {mod_name}")
+              ip_lines = [f"# {mod_name} static IPs (auto-synced & collapsed)"]
+              ip_lines.extend(f"IP-CIDR,{n},no-resolve" for n in col_v4)
+              ip_lines.extend(f"IP-CIDR6,{n},no-resolve" for n in col_v6)
+              Path(ip_rule_file).write_text("\n".join(ip_lines) + "\n", encoding="utf-8")
+
+              mitm_hosts: list[str] = []
+              for mline in sections.get("MITM", []):
+                  if "=" in mline:
+                      rhs = mline.split("=", 1)[1].strip()
+                      rhs = rhs.replace("%APPEND%", "").replace("%INSERT%", "").strip()
+                      for h in rhs.split(","):
+                          h = h.strip()
+                          if h and h not in mitm_hosts:
+                              mitm_hosts.append(h)
+              for eh in (extra_mitm_hosts or []):
+                  if eh not in mitm_hosts:
+                      mitm_hosts.append(eh)
+
+              mod_out = [
+                  f"#!name={mod_name}",
+                  f"#!desc={mod_desc}",
+                  "#!category=AdBlock",
+              ]
+              if dynamic_rules:
+                  mod_out.extend(["", "[Rule]"] + dynamic_rules)
+              if sections.get("URL Rewrite"):
+                  mod_out.extend(["", "[URL Rewrite]"] + sections["URL Rewrite"])
+              if sections.get("Map Local"):
+                  mod_out.extend(["", "[Map Local]"] + sections["Map Local"])
+              if mitm_hosts:
+                  mod_out.extend(["", "[MITM]", "hostname = %APPEND% " + ", ".join(mitm_hosts)])
+
+              out_p = Path(lite_mod_file)
+              out_p.parent.mkdir(parents=True, exist_ok=True)
+              out_p.write_text("\n".join(mod_out) + "\n", encoding="utf-8")
+              print(
+                  f"split {mod_name}: {len(clean_e)}+{len(clean_s)} domains, "
+                  f"{len(col_v4)}v4+{len(col_v6)}v6 IPs, {len(dynamic_rules)} dynamic rules, "
+                  f"{len(mitm_hosts)} MITM hosts"
+              )
+              return keywords
+
+          kw1 = process_module(
+              HTTPDNS_URL,
+              "rule/HTTPDNSDomain.txt",
+              "rule/HTTPDNSIP.txt",
+              "module/HTTPDNSLite.sgmodule",
+              "HTTPDNSLite",
+              "Slim HTTPDNS dynamic rules & MITM (static domains/IPs moved to DOMAIN-SET/MRS)",
+              drop_direct_and=False,
+              extra_mitm_hosts=["gslbali.ximalaya.com"],
+          )
+          kw2 = process_module(
+              ADPLAT_URL,
+              "rule/AdPlatformDomain.txt",
+              "rule/AdPlatformIP.txt",
+              "module/AdPlatformLite.sgmodule",
+              "AdPlatformLite",
+              "Slim AdPlatform dynamic rules & MITM (static domains/IPs moved to DOMAIN-SET/MRS)",
+              drop_direct_and=True,
+              extra_mitm_hosts=[],
+          )
+
+          all_kw = sorted(set(kw1 + kw2))
+          if not all_kw:
+              raise RuntimeError("Refusing to write empty AdKeyword.txt")
+          kw_path = Path("classical/AdKeyword.txt")
+          kw_path.parent.mkdir(parents=True, exist_ok=True)
+          kw_lines = ["# Combined HTTPDNS & AdPlatform DOMAIN-KEYWORD rules (zero MITM)"]
+          kw_lines.extend(f"DOMAIN-KEYWORD,{k}" for k in all_kw)
+          kw_path.write_text("\n".join(kw_lines) + "\n", encoding="utf-8")
+          print(f"wrote {kw_path} ({len(all_kw)} keywords)")
           PY
 
       - name: Install latest Mihomo binary
@@ -299,20 +524,17 @@ jobs:
               out.write_text("\n".join(ds_lines) + "\n", encoding="utf-8")
               print(f"wrote {out} ({len(ds_lines)} domains)")
 
-          # 1. Own domain rules -> MRS + Surge DOMAIN-SET
           for name in OWN_DOMAIN_RULES:
               src = RULE_DIR / f"{name}.txt"
               lines = classical_to_mihomo_domain(src.read_text(encoding="utf-8"))
               compile_mrs("domain", lines, MRS_DIR / f"{name}.mrs")
               write_surge_domainset(name, lines)
 
-          # 2. Own IP rules -> MRS
           for name in OWN_IP_RULES:
               src = RULE_DIR / f"{name}.txt"
               lines = classical_to_ip_lines(src.read_text(encoding="utf-8"))
               compile_mrs("ipcidr", lines, MRS_DIR / f"{name}.mrs")
 
-          # 3. Sukka domain/CDN upstreams -> MRS + Surge DOMAIN-SET
           for name, url, kind in SUKKA_DOMAIN_UPSTREAMS:
               text = fetch_text(url)
               lines = (
@@ -323,7 +545,6 @@ jobs:
               compile_mrs("domain", lines, MRS_DIR / f"{name}.mrs")
               write_surge_domainset(name, lines)
 
-          # 4. MetaCubeX geosite lists -> Surge DOMAIN-SET (100% same upstream as FlClash MRS)
           def build_mcx(item):
               name, cat = item
               url = f"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/{cat}.list"
@@ -339,10 +560,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rule/ mrs/ domainset/
+          git add rule/ mrs/ domainset/ classical/ module/
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
-          git commit -m "chore: sync rulesets, MRS and Surge DOMAIN-SET"
+          git commit -m "chore: sync rulesets, slim modules, MRS and Surge DOMAIN-SET"
           git push
