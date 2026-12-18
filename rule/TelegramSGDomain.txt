@@ -1,0 +1,2 @@
+# Telegram SG Web DC domains
+DOMAIN,flora.web.telegram.org

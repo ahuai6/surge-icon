@@ -156,21 +156,11 @@ jobs:
           MRS_DIR = Path("mrs")
           MRS_DIR.mkdir(parents=True, exist_ok=True)
 
-          OWN_DOMAIN_RULES = [
-              "AIExtra",
-              "DirectExtra",
-              "NetworkTest",
-              "ProxyExtra",
-              "Qobuz",
-              "xAIExtra",
-          ]
-
-          OWN_IP_RULES = [
-              "RobloxIP",
-              "TelegramSGIP",
-              "TelegramUSIP",
-              "TelegramEUIP",
-          ]
+          RULE_DIR = Path("rule")
+          OWN_IP_RULES = sorted(p.stem for p in RULE_DIR.glob("*IP.txt"))
+          OWN_DOMAIN_RULES = sorted(
+              p.stem for p in RULE_DIR.glob("*.txt") if not p.name.endswith("IP.txt")
+          )
 
           SUKKA_DOMAIN_UPSTREAMS = [
               ("Download", "https://ruleset.skk.moe/Clash/domainset/download.txt", "domainset"),

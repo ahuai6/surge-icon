@@ -1,0 +1,2 @@
+# Extra TIDAL domains not covered by MetaCubeX tidal
+DOMAIN,api-global.squareup.com

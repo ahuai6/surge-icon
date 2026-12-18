@@ -1,0 +1,3 @@
+# Telegram US Web DC domains
+DOMAIN,pluto.web.telegram.org
+DOMAIN,aurora.web.telegram.org

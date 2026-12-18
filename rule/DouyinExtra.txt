@@ -1,0 +1,2 @@
+# Extra Douyin domains not covered by MetaCubeX douyin
+DOMAIN-SUFFIX,is.snssdk.com

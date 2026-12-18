@@ -1,0 +1,3 @@
+# Telegram EU Web DC domains
+DOMAIN,venus.web.telegram.org
+DOMAIN,vesta.web.telegram.org
