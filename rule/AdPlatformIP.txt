@@ -1,0 +1,2 @@
+# AdPlatformLite static IPs (auto-synced & collapsed)
+IP-CIDR,47.110.187.87/32,no-resolve

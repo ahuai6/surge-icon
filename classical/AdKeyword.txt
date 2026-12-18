@@ -1,0 +1,15 @@
+# Combined HTTPDNS & AdPlatform DOMAIN-KEYWORD rules (zero MITM)
+DOMAIN-KEYWORD,-ad-sign.byteimg.com
+DOMAIN-KEYWORD,-ad.byteoversea.com
+DOMAIN-KEYWORD,ad.hunyuan.tencent.com
+DOMAIN-KEYWORD,adstrategy
+DOMAIN-KEYWORD,asiad.byteactivity
+DOMAIN-KEYWORD,bjimp.voiceads.cn
+DOMAIN-KEYWORD,httpdns
+DOMAIN-KEYWORD,httpsdns
+DOMAIN-KEYWORD,iflyad.bj.openstorage.cn
+DOMAIN-KEYWORD,pangolin
+DOMAIN-KEYWORD,panplayable-toutiao
+DOMAIN-KEYWORD,pglstatp
+DOMAIN-KEYWORD,trace.qq.com
+DOMAIN-KEYWORD,trace.video.qq.com

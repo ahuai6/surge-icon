@@ -1,0 +1,30 @@
+#!name=AdPlatformLite
+#!desc=Slim AdPlatform dynamic rules & MITM (static domains/IPs moved to DOMAIN-SET/MRS)
+#!category=AdBlock
+
+[Rule]
+DOMAIN-KEYWORD,adstrategy,REJECT,extended-matching
+AND,((DOMAIN-KEYWORD,-ad-,extended-matching),(DOMAIN-SUFFIX,byteimg.com,extended-matching)),REJECT
+AND,((DOMAIN-KEYWORD,ads,extended-matching),(DOMAIN-KEYWORD,-normal.zijieapi.com,extended-matching)),REJECT
+DOMAIN-KEYWORD,pangolin,REJECT,extended-matching
+DOMAIN-KEYWORD,pglstatp,REJECT,extended-matching
+DOMAIN-KEYWORD,panplayable-toutiao,REJECT,extended-matching
+DOMAIN-KEYWORD,-ad-sign.byteimg.com,REJECT,extended-matching
+DOMAIN-KEYWORD,-ad.byteoversea.com,REJECT,extended-matching
+DOMAIN-KEYWORD,asiad.byteactivity,REJECT,extended-matching
+DOMAIN-KEYWORD,iflyad.bj.openstorage.cn,REJECT,extended-matching
+DOMAIN-KEYWORD,bjimp.voiceads.cn,REJECT,extended-matching
+DOMAIN-KEYWORD,trace.qq.com,REJECT,extended-matching
+DOMAIN-KEYWORD,trace.video.qq.com,REJECT,extended-matching
+DOMAIN-KEYWORD,ad.hunyuan.tencent.com,REJECT,extended-matching
+AND,((DOMAIN-KEYWORD,adash,extended-matching),(DOMAIN-SUFFIX,ut.taobao.com,extended-matching)),REJECT
+URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch",REJECT
+
+[URL Rewrite]
+^https:\/\/video-dsp\.pddpic\.com\/market-dsp-video\/ - reject
+^https:\/\/t-dsp\.pinduoduo\.com\/dspcb\/i\/mrk_ - reject
+^https:\/\/images\.pinduoduo\.com\/mrk\/ - reject
+^https:\/\/images\.pinduoduo\.com\/marketing_api\/ - reject
+
+[MITM]
+hostname = %APPEND% video-dsp.pddpic.com, t-dsp.pinduoduo.com, images.pinduoduo.com
