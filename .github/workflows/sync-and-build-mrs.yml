@@ -392,8 +392,6 @@ jobs:
 
           SUKKA_DOMAIN_UPSTREAMS = [
               ("Download", "https://ruleset.skk.moe/Clash/domainset/download.txt", "domainset"),
-              ("AppleCDN", "https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt", "domainset"),
-              ("MicrosoftCDN", "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt", "classical"),
           ]
 
           METACUBEX_GEOSITE_MAP = {
