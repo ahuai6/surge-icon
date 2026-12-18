@@ -1,0 +1,280 @@
+name: Sync Rules & Build MRS
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (10:00 CST)
+    - cron: "0 2 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "rule/*.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync ASN-to-IP rulesets (scheduled / manual)
+        if: github.event_name != 'push'
+        run: |
+          python3 - <<'PY'
+          import ipaddress
+          import json
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          TARGETS = [
+              {
+                  "file": "rule/RobloxIP.txt",
+                  "title": "Roblox IP ruleset (auto-synced from AS22697, AS11281)",
+                  "asns": [22697, 11281],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramSGIP.txt",
+                  "title": "Telegram SG IP ruleset (auto-synced from AS62014, AS44907)",
+                  "asns": [62014, 44907],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramUSIP.txt",
+                  "title": "Telegram US IP ruleset (auto-synced from AS59930)",
+                  "asns": [59930],
+                  "extra_v4": [],
+                  "extra_v6": [],
+              },
+              {
+                  "file": "rule/TelegramEUIP.txt",
+                  "title": "Telegram EU IP ruleset (auto-synced from AS62041, AS211157)",
+                  "asns": [62041, 211157],
+                  "extra_v4": ["5.28.192.0/18", "109.239.140.0/24"],
+                  "extra_v6": [],
+              },
+          ]
+
+          def fetch_prefixes(asn: int) -> list[str]:
+              url = f"https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS{asn}"
+              last_err = None
+              for attempt in range(1, 4):
+                  try:
+                      req = urllib.request.Request(
+                          url, headers={"User-Agent": "surge-icon-sync/1.0"}
+                      )
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          data = json.loads(resp.read().decode("utf-8"))
+                      prefixes = [p["prefix"] for p in data.get("data", {}).get("prefixes", [])]
+                      if not prefixes:
+                          raise RuntimeError(f"Empty prefix list for AS{asn}")
+                      return prefixes
+                  except Exception as exc:
+                      last_err = exc
+                      time.sleep(attempt * 3)
+              raise RuntimeError(f"Failed to fetch AS{asn}: {last_err}")
+
+          for target in TARGETS:
+              v4_nets = [ipaddress.IPv4Network(x) for x in target["extra_v4"]]
+              v6_nets = [ipaddress.IPv6Network(x) for x in target["extra_v6"]]
+
+              for asn in target["asns"]:
+                  for prefix in fetch_prefixes(asn):
+                      net = ipaddress.ip_network(prefix, strict=False)
+                      if isinstance(net, ipaddress.IPv4Network):
+                          v4_nets.append(net)
+                      else:
+                          v6_nets.append(net)
+
+              collapsed_v4 = list(ipaddress.collapse_addresses(v4_nets))
+              collapsed_v6 = list(ipaddress.collapse_addresses(v6_nets))
+              if not collapsed_v4:
+                  raise RuntimeError(f"Refusing to write empty IPv4 list for {target['file']}")
+
+              lines = [
+                  f"# {target['title']}",
+                  "# Auto-synced daily via RIPEstat BGP announced-prefixes; do not edit by hand",
+              ]
+              lines.extend(f"IP-CIDR,{net},no-resolve" for net in collapsed_v4)
+              lines.extend(f"IP-CIDR6,{net},no-resolve" for net in collapsed_v6)
+
+              Path(target["file"]).write_text("\n".join(lines) + "\n", encoding="utf-8")
+              print(f"synced {target['file']}: {len(collapsed_v4)} IPv4 + {len(collapsed_v6)} IPv6")
+          PY
+
+      - name: Install latest Mihomo binary
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import gzip, json, os, shutil, stat, urllib.request
+
+          headers = {"User-Agent": "surge-icon-mrs-builder/1.0"}
+          if os.environ.get("GH_TOKEN"):
+              headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
+
+          req = urllib.request.Request(
+              "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
+              headers=headers,
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              rel = json.loads(resp.read().decode("utf-8"))
+
+          assets = rel.get("assets", [])
+          def pick():
+              for pat in ("mihomo-linux-amd64-compatible-v", "mihomo-linux-amd64-v"):
+                  for a in assets:
+                      name = a["name"]
+                      if name.startswith(pat) and name.endswith(".gz") and "go12" not in name and "cgo" not in name:
+                          return a["browser_download_url"], name
+              raise RuntimeError("Could not find linux-amd64 .gz asset in latest mihomo release")
+
+          url, name = pick()
+          print(f"Downloading {name} ...")
+          urllib.request.urlretrieve(url, "/tmp/mihomo.gz")
+          with gzip.open("/tmp/mihomo.gz", "rb") as src, open("/tmp/mihomo", "wb") as dst:
+              shutil.copyfileobj(src, dst)
+          os.chmod("/tmp/mihomo", os.stat("/tmp/mihomo").st_mode | stat.S_IEXEC)
+          PY
+          /tmp/mihomo -v
+
+      - name: Compile own rulesets & Sukka upstream rulesets to MRS
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          import tempfile
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          MRS_DIR = Path("mrs")
+          MRS_DIR.mkdir(parents=True, exist_ok=True)
+
+          OWN_DOMAIN_RULES = [
+              "AIExtra",
+              "DirectExtra",
+              "NetworkTest",
+              "ProxyExtra",
+              "Qobuz",
+              "xAIExtra",
+          ]
+
+          OWN_IP_RULES = [
+              "RobloxIP",
+              "TelegramSGIP",
+              "TelegramUSIP",
+              "TelegramEUIP",
+          ]
+
+          SUKKA_DOMAIN_UPSTREAMS = [
+              ("Download", "https://ruleset.skk.moe/Clash/domainset/download.txt", "domainset"),
+              ("AppleCDN", "https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt", "domainset"),
+              ("MicrosoftCDN", "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt", "classical"),
+          ]
+
+          def classical_to_domain_lines(text: str) -> list[str]:
+              out = []
+              for raw in text.splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  parts = [p.strip() for p in line.split(",")]
+                  rtype = parts[0].upper()
+                  if rtype == "DOMAIN" and len(parts) >= 2:
+                      out.append(parts[1])
+                  elif rtype == "DOMAIN-SUFFIX" and len(parts) >= 2:
+                      out.append(f"+.{parts[1]}")
+                  else:
+                      raise RuntimeError(f"Unsupported rule type for domain MRS: {line}")
+              return sorted(set(out))
+
+          def domainset_to_domain_lines(text: str) -> list[str]:
+              out = []
+              for raw in text.splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  if line.startswith("."):
+                      line = f"+{line}"
+                  out.append(line)
+              return sorted(set(out))
+
+          def classical_to_ip_lines(text: str) -> list[str]:
+              out = []
+              for raw in text.splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  parts = [p.strip() for p in line.split(",")]
+                  rtype = parts[0].upper()
+                  if rtype in ("IP-CIDR", "IP-CIDR6") and len(parts) >= 2:
+                      out.append(parts[1])
+                  else:
+                      raise RuntimeError(f"Unsupported rule type for ipcidr MRS: {line}")
+              return out
+
+          def fetch_text(url: str) -> str:
+              last_err = None
+              for attempt in range(1, 4):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "surge-icon-mrs-builder/1.0"})
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          return resp.read().decode("utf-8")
+                  except Exception as exc:
+                      last_err = exc
+                      time.sleep(attempt * 3)
+              raise RuntimeError(f"Failed to fetch {url}: {last_err}")
+
+          def convert(behavior: str, lines: list[str], out_mrs: Path):
+              if not lines:
+                  raise RuntimeError(f"Refusing to compile empty ruleset for {out_mrs}")
+              with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
+                  tmp.write("\n".join(lines) + "\n")
+                  tmp_path = Path(tmp.name)
+              try:
+                  subprocess.run(
+                      ["/tmp/mihomo", "convert-ruleset", behavior, "text", str(tmp_path), str(out_mrs)],
+                      check=True,
+                  )
+                  print(f"compiled {out_mrs} ({behavior}, {len(lines)} entries, {out_mrs.stat().st_size} bytes)")
+              finally:
+                  tmp_path.unlink(missing_ok=True)
+
+          for name in OWN_DOMAIN_RULES:
+              src = Path("rule") / f"{name}.txt"
+              lines = classical_to_domain_lines(src.read_text(encoding="utf-8"))
+              convert("domain", lines, MRS_DIR / f"{name}.mrs")
+
+          for name in OWN_IP_RULES:
+              src = Path("rule") / f"{name}.txt"
+              lines = classical_to_ip_lines(src.read_text(encoding="utf-8"))
+              convert("ipcidr", lines, MRS_DIR / f"{name}.mrs")
+
+          for name, url, kind in SUKKA_DOMAIN_UPSTREAMS:
+              text = fetch_text(url)
+              lines = (
+                  domainset_to_domain_lines(text)
+                  if kind == "domainset"
+                  else classical_to_domain_lines(text)
+              )
+              convert("domain", lines, MRS_DIR / f"{name}.mrs")
+          PY
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rule/ mrs/
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: sync rulesets and rebuild MRS"
+          git push
