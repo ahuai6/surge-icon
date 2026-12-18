@@ -1,4 +1,4 @@
-name: Sync Rules & Build MRS
+name: Sync Rules & Build MRS / Surge DOMAIN-SET
 
 on:
   schedule:
@@ -144,17 +144,20 @@ jobs:
           PY
           /tmp/mihomo -v
 
-      - name: Compile own rulesets & Sukka upstream rulesets to MRS
+      - name: Build Mihomo MRS & Surge DOMAIN-SET rulesets
         run: |
           python3 - <<'PY'
           import subprocess
           import tempfile
           import time
           import urllib.request
+          from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
 
           MRS_DIR = Path("mrs")
+          DS_DIR = Path("domainset")
           MRS_DIR.mkdir(parents=True, exist_ok=True)
+          DS_DIR.mkdir(parents=True, exist_ok=True)
 
           RULE_DIR = Path("rule")
           OWN_IP_RULES = sorted(p.stem for p in RULE_DIR.glob("*IP.txt"))
@@ -168,7 +171,50 @@ jobs:
               ("MicrosoftCDN", "https://ruleset.skk.moe/Clash/non_ip/microsoft_cdn.txt", "classical"),
           ]
 
-          def classical_to_domain_lines(text: str) -> list[str]:
+          METACUBEX_GEOSITE_MAP = {
+              "PrivateDomain": "private",
+              "SteamCN": "steam@cn",
+              "GameDownload": "category-game-platforms-download",
+              "WinUpdate": "win-update",
+              "AppleUpdate": "apple-update",
+              "AppleCN": "apple@cn",
+              "Apple": "apple",
+              "AppleIntelligence": "apple-intelligence",
+              "AppleMusic": "apple-music",
+              "MicrosoftCN": "microsoft@cn",
+              "Microsoft": "microsoft",
+              "Bing": "bing",
+              "Google": "google",
+              "GitHub": "github",
+              "Speedtest": "category-speedtest",
+              "Anthropic": "anthropic",
+              "OpenAI": "openai",
+              "xAI": "xai",
+              "Cursor": "cursor",
+              "Perplexity": "perplexity",
+              "MetaAI": "meta-ai",
+              "AIPlatforms": "category-ai-!cn",
+              "TwitterX": "x",
+              "Meta": "meta",
+              "YouTube": "youtube",
+              "TikTok": "tiktok",
+              "Douyin": "douyin",
+              "Bluesky": "bluesky",
+              "Discord": "discord",
+              "Snap": "snap",
+              "Wikimedia": "wikimedia",
+              "Reddit": "reddit",
+              "Spotify": "spotify",
+              "TIDAL": "tidal",
+              "TelegramDomain": "telegram",
+              "PayPal": "paypal",
+              "Roblox": "roblox",
+              "GamesNonCN": "category-games-!cn",
+              "ProxyDomain": "geolocation-!cn",
+              "CNDomain": "geolocation-cn",
+          }
+
+          def classical_to_mihomo_domain(text: str) -> list[str]:
               out = []
               for raw in text.splitlines():
                   line = raw.strip()
@@ -181,10 +227,10 @@ jobs:
                   elif rtype == "DOMAIN-SUFFIX" and len(parts) >= 2:
                       out.append(f"+.{parts[1]}")
                   else:
-                      raise RuntimeError(f"Unsupported rule type for domain MRS: {line}")
+                      raise RuntimeError(f"Unsupported rule type for domain set: {line}")
               return sorted(set(out))
 
-          def domainset_to_domain_lines(text: str) -> list[str]:
+          def domainset_to_mihomo_domain(text: str) -> list[str]:
               out = []
               for raw in text.splitlines():
                   line = raw.strip()
@@ -194,6 +240,15 @@ jobs:
                       line = f"+{line}"
                   out.append(line)
               return sorted(set(out))
+
+          def mihomo_to_surge_domainset(lines: list[str]) -> list[str]:
+              out = []
+              for line in lines:
+                  if line.startswith("+."):
+                      out.append(line[1:])
+                  else:
+                      out.append(line)
+              return out
 
           def classical_to_ip_lines(text: str) -> list[str]:
               out = []
@@ -213,7 +268,7 @@ jobs:
               last_err = None
               for attempt in range(1, 4):
                   try:
-                      req = urllib.request.Request(url, headers={"User-Agent": "surge-icon-mrs-builder/1.0"})
+                      req = urllib.request.Request(url, headers={"User-Agent": "surge-icon-builder/1.0"})
                       with urllib.request.urlopen(req, timeout=20) as resp:
                           return resp.read().decode("utf-8")
                   except Exception as exc:
@@ -221,7 +276,7 @@ jobs:
                       time.sleep(attempt * 3)
               raise RuntimeError(f"Failed to fetch {url}: {last_err}")
 
-          def convert(behavior: str, lines: list[str], out_mrs: Path):
+          def compile_mrs(behavior: str, lines: list[str], out_mrs: Path):
               if not lines:
                   raise RuntimeError(f"Refusing to compile empty ruleset for {out_mrs}")
               with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
@@ -236,24 +291,47 @@ jobs:
               finally:
                   tmp_path.unlink(missing_ok=True)
 
+          def write_surge_domainset(name: str, mihomo_lines: list[str]):
+              ds_lines = mihomo_to_surge_domainset(mihomo_lines)
+              if not ds_lines:
+                  raise RuntimeError(f"Refusing to write empty DOMAIN-SET for {name}")
+              out = DS_DIR / f"{name}.txt"
+              out.write_text("\n".join(ds_lines) + "\n", encoding="utf-8")
+              print(f"wrote {out} ({len(ds_lines)} domains)")
+
+          # 1. Own domain rules -> MRS + Surge DOMAIN-SET
           for name in OWN_DOMAIN_RULES:
-              src = Path("rule") / f"{name}.txt"
-              lines = classical_to_domain_lines(src.read_text(encoding="utf-8"))
-              convert("domain", lines, MRS_DIR / f"{name}.mrs")
+              src = RULE_DIR / f"{name}.txt"
+              lines = classical_to_mihomo_domain(src.read_text(encoding="utf-8"))
+              compile_mrs("domain", lines, MRS_DIR / f"{name}.mrs")
+              write_surge_domainset(name, lines)
 
+          # 2. Own IP rules -> MRS
           for name in OWN_IP_RULES:
-              src = Path("rule") / f"{name}.txt"
+              src = RULE_DIR / f"{name}.txt"
               lines = classical_to_ip_lines(src.read_text(encoding="utf-8"))
-              convert("ipcidr", lines, MRS_DIR / f"{name}.mrs")
+              compile_mrs("ipcidr", lines, MRS_DIR / f"{name}.mrs")
 
+          # 3. Sukka domain/CDN upstreams -> MRS + Surge DOMAIN-SET
           for name, url, kind in SUKKA_DOMAIN_UPSTREAMS:
               text = fetch_text(url)
               lines = (
-                  domainset_to_domain_lines(text)
+                  domainset_to_mihomo_domain(text)
                   if kind == "domainset"
-                  else classical_to_domain_lines(text)
+                  else classical_to_mihomo_domain(text)
               )
-              convert("domain", lines, MRS_DIR / f"{name}.mrs")
+              compile_mrs("domain", lines, MRS_DIR / f"{name}.mrs")
+              write_surge_domainset(name, lines)
+
+          # 4. MetaCubeX geosite lists -> Surge DOMAIN-SET (100% same upstream as FlClash MRS)
+          def build_mcx(item):
+              name, cat = item
+              url = f"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/{cat}.list"
+              lines = domainset_to_mihomo_domain(fetch_text(url))
+              write_surge_domainset(name, lines)
+
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              list(ex.map(build_mcx, METACUBEX_GEOSITE_MAP.items()))
           PY
 
       - name: Commit and push if changed
@@ -261,10 +339,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rule/ mrs/
+          git add rule/ mrs/ domainset/
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
-          git commit -m "chore: sync rulesets and rebuild MRS"
+          git commit -m "chore: sync rulesets, MRS and Surge DOMAIN-SET"
           git push
