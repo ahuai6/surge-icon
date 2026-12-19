@@ -1,174 +1,234 @@
 {
-    "name":  "图标包",
-    "description":  "自用 来自App Store",
-    "icons":  [
-                  {
-                      "name":  "AppleMusic",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/AppleMusic.png"
-                  },
-                  {
-                      "name":  "AppleStore",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/AppleStore.png"
-                  },
-                  {
-                      "name":  "Bing",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Bing.png"
-                  },
-                  {
-                      "name":  "Bluesky",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Bluesky.png"
-                  },
-                  {
-                      "name":  "ChatGPT",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/ChatGPT.png"
-                  },
-                  {
-                      "name":  "Chrome",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Chrome.png"
-                  },
-                  {
-                      "name":  "Claude",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Claude.png"
-                  },
-                  {
-                      "name":  "Copilot",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Copilot.png"
-                  },
-                  {
-                      "name":  "Discord",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Discord.png"
-                  },
-                  {
-                      "name":  "Douyin",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Douyin.png"
-                  },
-                  {
-                      "name":  "Edge",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Edge.png"
-                  },
-                  {
-                      "name":  "Egern",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Egern.png"
-                  },
-                  {
-                      "name":  "Files",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Files.png"
-                  },
-                  {
-                      "name":  "GitHub",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/GitHub.png"
-                  },
-                  {
-                      "name":  "Google",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Google.png"
-                  },
-                  {
-                      "name":  "Grok",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Grok.png"
-                  },
-                  {
-                      "name":  "Instagram",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Instagram.png"
-                  },
-                  {
-                      "name":  "LinkToWindows",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/LinkToWindows.png"
-                  },
-                  {
-                      "name":  "Loon",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Loon.png"
-                  },
-                  {
-                      "name":  "Minis",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Minis.png"
-                  },
-                  {
-                      "name":  "Muse",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Muse.png"
-                  },
-                  {
-                      "name":  "OpenRouter",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/OpenRouter.png"
-                  },
-                  {
-                      "name":  "PayPal",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/PayPal.png"
-                  },
-                  {
-                      "name":  "Perplexity",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Perplexity.png"
-                  },
-                  {
-                      "name":  "PlayStation",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/PlayStation.png"
-                  },
-                  {
-                      "name":  "Qobuz",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Qobuz.png"
-                  },
-                  {
-                      "name":  "Reddit",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Reddit.png"
-                  },
-                  {
-                      "name":  "Roblox",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Roblox.png"
-                  },
-                  {
-                      "name":  "Snapchat",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Snapchat.png"
-                  },
-                  {
-                      "name":  "Speedtest",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Speedtest.png"
-                  },
-                  {
-                      "name":  "Spotify",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Spotify.png"
-                  },
-                  {
-                      "name":  "Stash",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Stash.png"
-                  },
-                  {
-                      "name":  "Steam",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Steam.png"
-                  },
-                  {
-                      "name":  "Surge",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Surge.png"
-                  },
-                  {
-                      "name":  "Telegram",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Telegram.png"
-                  },
-                  {
-                      "name":  "TIDAL",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/TIDAL.png"
-                  },
-                  {
-                      "name":  "TikTok",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/TikTok.png"
-                  },
-                  {
-                      "name":  "Wikipedia",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Wikipedia.png"
-                  },
-                  {
-                      "name":  "WindowsApp",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/WindowsApp.png"
-                  },
-                  {
-                      "name":  "X",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/X.png"
-                  },
-                  {
-                      "name":  "Xbox",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Xbox.png"
-                  },
-                  {
-                      "name":  "YouTube",
-                      "url":  "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/YouTube.png"
-                  }
-              ]
+  "name": "图标包",
+  "description": "自用 来自App Store",
+  "icons": [
+    {
+      "name": "AppleMusic",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/AppleMusic.png"
+    },
+    {
+      "name": "AppleStore",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/AppleStore.png"
+    },
+    {
+      "name": "Bing",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Bing.png"
+    },
+    {
+      "name": "Bluesky",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Bluesky.png"
+    },
+    {
+      "name": "ChatGPT",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/ChatGPT.png"
+    },
+    {
+      "name": "Chrome",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Chrome.png"
+    },
+    {
+      "name": "Claude",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Claude.png"
+    },
+    {
+      "name": "Copilot",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Copilot.png"
+    },
+    {
+      "name": "Discord",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Discord.png"
+    },
+    {
+      "name": "Douyin",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Douyin.png"
+    },
+    {
+      "name": "Edge",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Edge.png"
+    },
+    {
+      "name": "Egern",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Egern.png"
+    },
+    {
+      "name": "Files",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Files.png"
+    },
+    {
+      "name": "FlagAU",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagAU.png"
+    },
+    {
+      "name": "FlagCA",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagCA.png"
+    },
+    {
+      "name": "FlagDE",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagDE.png"
+    },
+    {
+      "name": "FlagFR",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagFR.png"
+    },
+    {
+      "name": "FlagGB",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagGB.png"
+    },
+    {
+      "name": "FlagHK",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagHK.png"
+    },
+    {
+      "name": "FlagJP",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagJP.png"
+    },
+    {
+      "name": "FlagKR",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagKR.png"
+    },
+    {
+      "name": "FlagMO",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagMO.png"
+    },
+    {
+      "name": "FlagNZ",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagNZ.png"
+    },
+    {
+      "name": "FlagSG",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagSG.png"
+    },
+    {
+      "name": "FlagTW",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagTW.png"
+    },
+    {
+      "name": "FlagUS",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/FlagUS.png"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/GitHub.png"
+    },
+    {
+      "name": "Globe",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Globe.png"
+    },
+    {
+      "name": "Google",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Google.png"
+    },
+    {
+      "name": "Grok",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Grok.png"
+    },
+    {
+      "name": "House",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/House.png"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Instagram.png"
+    },
+    {
+      "name": "LinkToWindows",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/LinkToWindows.png"
+    },
+    {
+      "name": "Loon",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Loon.png"
+    },
+    {
+      "name": "Minis",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Minis.png"
+    },
+    {
+      "name": "Muse",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Muse.png"
+    },
+    {
+      "name": "OpenRouter",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/OpenRouter.png"
+    },
+    {
+      "name": "PayPal",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/PayPal.png"
+    },
+    {
+      "name": "Perplexity",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Perplexity.png"
+    },
+    {
+      "name": "PlayStation",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/PlayStation.png"
+    },
+    {
+      "name": "Qobuz",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Qobuz.png"
+    },
+    {
+      "name": "Reddit",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Reddit.png"
+    },
+    {
+      "name": "Roblox",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Roblox.png"
+    },
+    {
+      "name": "Snapchat",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Snapchat.png"
+    },
+    {
+      "name": "Speedtest",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Speedtest.png"
+    },
+    {
+      "name": "Spotify",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Spotify.png"
+    },
+    {
+      "name": "Stash",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Stash.png"
+    },
+    {
+      "name": "Steam",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Steam.png"
+    },
+    {
+      "name": "Surge",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Surge.png"
+    },
+    {
+      "name": "TIDAL",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/TIDAL.png"
+    },
+    {
+      "name": "Telegram",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Telegram.png"
+    },
+    {
+      "name": "TikTok",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/TikTok.png"
+    },
+    {
+      "name": "Wikipedia",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Wikipedia.png"
+    },
+    {
+      "name": "WindowsApp",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/WindowsApp.png"
+    },
+    {
+      "name": "X",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/X.png"
+    },
+    {
+      "name": "Xbox",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/Xbox.png"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://raw.githubusercontent.com/ahuai6/surge-icon/main/icon/YouTube.png"
+    }
+  ]
 }
