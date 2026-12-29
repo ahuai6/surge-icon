@@ -1,0 +1,2 @@
+# Extra download domains not covered by Sukka download
+DOMAIN-SUFFIX,donmai.us
