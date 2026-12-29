@@ -1,2 +1,7 @@
-# Extra download domains not covered by Sukka download
+# Extra download domains: not covered by Sukka download, or claimed by GitHub first
 DOMAIN-SUFFIX,donmai.us
+DOMAIN,codeload.github.com
+DOMAIN,objects.githubusercontent.com
+DOMAIN,release-assets.githubusercontent.com
+DOMAIN,media.githubusercontent.com
+DOMAIN,pkg-containers.githubusercontent.com
