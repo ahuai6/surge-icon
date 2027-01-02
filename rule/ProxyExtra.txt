@@ -5,3 +5,4 @@ DOMAIN-SUFFIX,ip.ahuai.cc.cd
 DOMAIN-SUFFIX,openfreemap.org
 DOMAIN-SUFFIX,tv.wenjian.de
 DOMAIN-SUFFIX,danmu.wenjian.de
+DOMAIN-SUFFIX,key.steamofl.com
