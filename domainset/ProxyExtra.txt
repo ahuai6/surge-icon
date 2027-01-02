@@ -1,6 +1,7 @@
 .danmu.wenjian.de
 .ip.ahuai.cc.cd
 .kelee.one
+.key.steamofl.com
 .openfreemap.org
 .surge.bojin.co
 .tv.wenjian.de
